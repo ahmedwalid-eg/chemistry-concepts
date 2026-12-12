@@ -29,7 +29,7 @@ body{
 button{font-family:inherit}
 #app{
   position:relative;margin:0 auto;width:100%;max-width:480px;
-  height:100vh;height:100dvh;overflow:hidden;background:#05070c;isolation:isolate;
+  height:100vh;height:100dvh;overflow:hidden;background:#05070c;isolation:isolate;-webkit-tap-highlight-color:transparent;
 }
 .stage3d{position:absolute;inset:0;z-index:1;transition:opacity .45s ease}
 .stage3d canvas{display:block;width:100%;height:100%;touch-action:manipulation}
@@ -77,7 +77,8 @@ button{font-family:inherit}
   opacity:0;pointer-events:none;transform:scale(.94);filter:blur(6px);
   transition:opacity .4s ease,transform .62s cubic-bezier(.2,.85,.25,1),filter .45s ease}
 .scene.active{opacity:1;pointer-events:none;transform:none;filter:none}
-.scene .btn,.scene .cue,.scene .opt,.sheet{pointer-events:auto}
+.scene.active .btn,.scene.active .cue,.scene.active .opt,.scene.active .sheet{pointer-events:auto}
+.scene:not(.active),.scene:not(.active) *{pointer-events:none!important}
 .scene.leaving{opacity:0;transform:scale(1.5);filter:blur(14px)}
 .scene.pop{animation:popIn .66s cubic-bezier(.18,.9,.24,1)}
 @keyframes popIn{0%{opacity:0;transform:scale(.88);filter:blur(10px)}100%{opacity:1;transform:none;filter:none}}
@@ -105,7 +106,8 @@ button{font-family:inherit}
   box-shadow:0 14px 34px -12px rgba(255,170,80,.7),inset 0 1px 0 rgba(255,255,255,.5)}
 
 /* ---------- labels + cue ---------- */
-.labels{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.labels{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden;transition:opacity .3s ease}
+.labels.off{opacity:0}
 .tag{position:absolute;left:0;top:0;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:800;
   color:#d6f2ff;background:rgba(8,20,34,.86);border:1px solid rgba(110,220,255,.42);
   box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 4px rgba(80,200,255,.06);
@@ -128,7 +130,7 @@ button{font-family:inherit}
 
 /* ---------- sheet (summary / quiz) ---------- */
 .scene-scroll{overflow:hidden;justify-content:flex-start}
-.sheet{position:relative;z-index:3;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+.sheet{position:relative;z-index:3;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;
   display:flex;flex-direction:column;
   padding:calc(64px + env(safe-area-inset-top)) 20px calc(30px + env(safe-area-inset-bottom))}
 .sheet::-webkit-scrollbar{width:0}
@@ -273,8 +275,8 @@ button{font-family:inherit}
     </div>
     <div class="caption">
       <div class="kicker"><i class="dot"></i>المستوى 1 · من بعيد</div>
-      <h1>قلم على المكتب</h1>
-      <p>قلم عادي، بس لو كبّرناه أكتر وأكتر… كل شوية هنلاقي حاجة جديدة جوّاه.</p>
+      <h1>قلم رصاص على المكتب</h1>
+      <p>قلم رصاص عادي، بس لو كبّرناه أكتر وأكتر… كل شوية هنلاقي حاجة جديدة جوّاه.</p>
     </div>
   </section>
 
@@ -323,13 +325,13 @@ button{font-family:inherit}
     <div class="sheet">
       <div class="kicker"><i class="dot"></i>خلاص</div>
       <h2>اللي شفته في الرحلة</h2>
-      <p class="lead">5 محطات، من قلم على المكتب لحد جوه النواة.</p>
+      <p class="lead">5 محطات، من قلم رصاص على المكتب لحد جوه النواة.</p>
       <ol class="recap">
         <li>
           <span class="ico" style="background:rgba(255,200,130,.12);border-color:rgba(255,190,120,.24);color:#ffcf8c">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l1.4-4.3 8.8-8.8a2.1 2.1 0 013 3l-8.8 8.8-4.4 1.3z"/><path d="M12.6 8.4l3 3"/></svg>
           </span>
-          <div><h3>قلم على المكتب</h3><p>حاجة عادية في نظرك، بس جواها عالم كامل.</p></div>
+          <div><h3>قلم رصاص على المكتب</h3><p>حاجة عادية في نظرك، بس جواها عالم كامل.</p></div>
           <span class="depth">×1</span>
         </li>
         <li>
@@ -431,6 +433,7 @@ button{font-family:inherit}
      ============================================================ */
   var GL = null;
 
+  try {
   if (has3D) {
     var canvas = $('#gl');
     var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -448,6 +451,7 @@ button{font-family:inherit}
     var geoCone     = new THREE.ConeGeometry(1, 1, 24, 1);
     var geoBox      = new THREE.BoxGeometry(1, 1, 1);
     var geoTorus    = new THREE.TorusGeometry(1, 0.009, 6, 110);
+    var geoHex      = new THREE.CylinderGeometry(1, 1, 1, 6, 1, false);
 
     var matCache = {};
     function mat(color, o) {
@@ -529,49 +533,56 @@ button{font-family:inherit}
     }
 
     /* ---------- level: desk ---------- */
-    function buildPen() {
+    function buildPencil() {
       var g = new THREE.Group();
-      var bodyMat = mat(0xeaf1fb, { roughness: 0.3, metalness: 0.35 });
-      var capMat  = mat(0x1a9dc4, { roughness: 0.32, metalness: 0.3 });
-      var tipMat  = mat(0xd6e0ee, { roughness: 0.26, metalness: 0.45 });
-      var nibMat  = mat(0x1a2230, { roughness: 0.45, metalness: 0.5 });
 
-      var body = new THREE.Mesh(geoCyl, bodyMat);
-      body.scale.set(0.115, 2.0, 0.115);
+      var bodyMat = new THREE.MeshStandardMaterial({ color: 0xa8611a, roughness: 0.62, metalness: 0.05, flatShading: true });
+      var cutMat  = mat(0xf1d7ac, { roughness: 0.88 });
+      var leadMat = new THREE.MeshStandardMaterial({ color: 0x24282f, roughness: 0.48, metalness: 0.4, flatShading: true });
+      var ferMat  = mat(0xc6cfda, { roughness: 0.3, metalness: 0.78 });
+      var rubMat  = mat(0xe2837f, { roughness: 0.9, metalness: 0.02 });
+
+      /* painted hexagonal wooden body */
+      var body = new THREE.Mesh(geoHex, bodyMat);
+      body.scale.set(0.092, 1.78, 0.092);
       body.rotation.z = Math.PI / 2;
+      body.position.x = -0.14;
       g.add(body);
 
-      var ring = new THREE.Mesh(geoCyl, tipMat);
-      ring.scale.set(0.122, 0.07, 0.122);
-      ring.rotation.z = Math.PI / 2;
-      ring.position.x = -0.98;
-      g.add(ring);
+      /* sharpened cone of exposed wood + graphite point */
+      var cut = new THREE.Mesh(geoCone, cutMat);
+      cut.scale.set(0.088, 0.34, 0.088);
+      cut.rotation.z = -Math.PI / 2;
+      cut.position.x = 0.92;
+      g.add(cut);
 
-      var cap = new THREE.Mesh(geoCyl, capMat);
-      cap.scale.set(0.124, 0.56, 0.124);
-      cap.rotation.z = Math.PI / 2;
-      cap.position.x = -1.28;
-      g.add(cap);
+      var lead = new THREE.Mesh(geoCone, leadMat);
+      lead.scale.set(0.034, 0.15, 0.034);
+      lead.rotation.z = -Math.PI / 2;
+      lead.position.x = 1.09;
+      g.add(lead);
 
-      var clip = new THREE.Mesh(geoBox, capMat);
-      clip.scale.set(0.36, 0.045, 0.07);
-      clip.position.set(-1.34, 0.14, 0);
-      g.add(clip);
+      /* metal ferrule + rubber eraser at the other end */
+      var band = new THREE.Mesh(geoCyl, ferMat);
+      band.scale.set(0.098, 0.22, 0.098);
+      band.rotation.z = Math.PI / 2;
+      band.position.x = -1.14;
+      g.add(band);
 
-      var cone = new THREE.Mesh(geoCone, tipMat);
-      cone.scale.set(0.115, 0.3, 0.115);
-      cone.rotation.z = -Math.PI / 2;
-      cone.position.x = 1.15;
-      g.add(cone);
+      var rub = new THREE.Mesh(geoCyl, rubMat);
+      rub.scale.set(0.088, 0.19, 0.088);
+      rub.rotation.z = Math.PI / 2;
+      rub.position.x = -1.335;
+      g.add(rub);
 
-      var nib = new THREE.Mesh(geoCone, nibMat);
-      nib.scale.set(0.038, 0.12, 0.038);
-      nib.rotation.z = -Math.PI / 2;
-      nib.position.x = 1.35;
-      g.add(nib);
+      var rubEnd = new THREE.Mesh(geoSphereLo, rubMat);
+      rubEnd.scale.set(0.05, 0.088, 0.088);
+      rubEnd.position.x = -1.43;
+      g.add(rubEnd);
 
-      var glow = glowSprite(0x62e6ff, 0.5, 0.4);
-      glow.position.set(1.3, 0.05, 0);
+      /* soft warm hint at the point */
+      var glow = glowSprite(0xffc07a, 0.36, 0.26);
+      glow.position.set(1.19, 0.02, 0);
       g.add(glow);
 
       return g;
@@ -594,27 +605,27 @@ button{font-family:inherit}
       paper.scale.set(3.0, 0.08, 4.0); paper.position.set(-0.1, 0.04, 0.35); paper.rotation.y = -0.1;
       s.add(paper);
 
-      var pen = buildPen();
-      pen.position.set(0, 0.2, 0.4);
-      pen.rotation.y = -0.16;
-      s.add(pen);
+      var pencil = buildPencil();
+      pencil.position.set(0.1, 0.185, 0.4);
+      pencil.rotation.y = -0.16;
+      s.add(pencil);
 
       var pick = pickSphere(1.7);
-      pick.position.copy(pen.position);
+      pick.position.copy(pencil.position);
       pick.scale.set(1.7, 0.7, 0.7);
       s.add(pick);
 
       s.add(new THREE.HemisphereLight(0xa9c8ff, 0x2a1a10, 0.3));
       var key = new THREE.DirectionalLight(0xffe2bc, 1.35); key.position.set(4, 8, 6); s.add(key);
       var fill = new THREE.DirectionalLight(0x7fa8ff, 0.3); fill.position.set(-5, 2.5, -2); s.add(fill);
-      var tipL = new THREE.PointLight(0x63e6ff, 0.9, 4); tipL.position.set(1.42, 0.45, 0.7); s.add(tipL);
+      var tipL = new THREE.PointLight(0xffb877, 0.85, 3.4); tipL.position.set(1.5, 0.42, 0.7); s.add(tipL);
 
       return {
         scene: s, fov: 40,
         cam: new V(0, 4.2, 10.2), look: new V(0, 0.1, 0.55),
         pick: pick,
         labels: [],
-        update: function (dt, t) { tipL.intensity = 0.85 + Math.sin(t * 2.2) * 0.35; pen.position.y = 0.2 + Math.sin(t * 1.3) * 0.004; }
+        update: function (dt, t) { tipL.intensity = 0.85 + Math.sin(t * 2.2) * 0.35; pencil.position.y = 0.2 + Math.sin(t * 1.3) * 0.004; }
       };
     }
 
@@ -934,6 +945,11 @@ button{font-family:inherit}
   } else {
     document.body.classList.add('no3d');
   }
+  } catch (err) {
+    GL = null;
+    document.body.classList.add('no3d');
+    if (window.console && console.warn) console.warn('3D off:', err);
+  }
 
   /* ============================================================
      UI / FLOW
@@ -1002,6 +1018,8 @@ button{font-family:inherit}
       if (JOURNEY[name]) { GL.hide(false); GL.pause(false); GL.setLevel(name); }
       else { GL.pause(true); GL.hide(true); }
     }
+    var lab = document.getElementById('labels');
+    if (lab) lab.classList.toggle('off', !JOURNEY[name]);
     if (name === 'quiz' && !opts.keepQuiz) renderQuestion();
     if (name === 'reward') { $('#scoreNum').textContent = correctCount; makeSparks(); }
   }
@@ -1025,38 +1043,82 @@ button{font-family:inherit}
   var cue = $('#cue');
   if (cue) cue.addEventListener('click', function (e) { warp(e.clientX, e.clientY); goNext(); });
 
-  /* tap on 3D object */
-  var downX = null, downY = null;
-  app.addEventListener('pointerdown', function (e) {
-    downX = e.clientX; downY = e.clientY;
-  }, { passive: true });
-  app.addEventListener('pointerup', function (e) {
-    if (downX === null) return;
-    var dx = Math.abs(e.clientX - downX), dy = Math.abs(e.clientY - downY);
-    downX = null;
-    if (dx > 14 || dy > 14) return;
-    if (e.target.closest('.sheet, .btn, .opt, .hud-back, .cue')) return;
-    if (!JOURNEY[current]) return;
-    if (e.clientY > app.clientHeight * 0.62) return;
-    if (GL && GL.pick(e.clientX, e.clientY)) warp(e.clientX, e.clientY);
-    else if (GL) warp(e.clientX, e.clientY);
-    goNext();
-  }, { passive: true });
+  /* ---------- tap & swipe on the 3D stage ---------- */
+  var TAP_SLOP = 26, TAP_ZONE = 0.62, GESTURE_GAP = 420;
+  var gStart = null, lastGesture = 0, lastPointerUp = 0;
 
-  /* swipe: up = deeper, down = back */
-  var sy = null, sx = null;
-  app.addEventListener('pointerdown', function (e) {
-    if (e.target.closest('.sheet, .btn, .opt, .hud-back, .cue')) { sy = null; return; }
-    sy = e.clientY; sx = e.clientX;
-  }, { passive: true });
-  app.addEventListener('pointerup', function (e) {
-    if (sy === null) return;
-    var dy = e.clientY - sy, dx = e.clientX - sx;
-    sy = null;
+  function isUI(el) {
+    var u = el && el.closest && el.closest('.sheet, .btn, .opt, .hud-back, .cue, a, button, input');
+    if (!u) return false;
+    var sc = u.closest('.scene');
+    if (sc && !sc.classList.contains('active')) return false;
+    return true;
+  }
+
+  function tryAdvance(x, y, el) {
+    if (!JOURNEY[current] || isUI(el)) return;
+    var now = Date.now();
+    if (now - lastGesture < GESTURE_GAP) return;
+    var hit = GL ? GL.pick(x, y) : false;
+    var r = app.getBoundingClientRect();
+    var inZone = (y - r.top) < r.height * TAP_ZONE;
+    if (!hit && !inZone) return;
+    lastGesture = now;
+    warp(x, y);
+    goNext();
+  }
+
+  function onDown(x, y, el) { gStart = { x: x, y: y, el: el }; }
+
+  function onUp(x, y, el) {
+    if (!gStart) return;
+    var s0 = gStart; gStart = null;
+    var dx = x - s0.x, dy = y - s0.y;
+    if (isUI(s0.el) || isUI(el)) return;
     if (Math.abs(dy) > 70 && Math.abs(dy) > Math.abs(dx) * 1.4) {
-      if (dy < 0) goNext(); else goBack();
+      lastGesture = Date.now();
+      if (dy < 0) { warp(x, y); goNext(); } else { goBack(); }
+      return;
     }
+    if (Math.abs(dx) > TAP_SLOP || Math.abs(dy) > TAP_SLOP) return;
+    tryAdvance(x, y, el || s0.el);
+  }
+
+  var lastX = 0, lastY = 0;
+  if (window.PointerEvent) {
+    app.addEventListener('pointerdown', function (e) {
+      lastX = e.clientX; lastY = e.clientY;
+      onDown(e.clientX, e.clientY, e.target);
+    }, { passive: true });
+    app.addEventListener('pointermove', function (e) { lastX = e.clientX; lastY = e.clientY; }, { passive: true });
+    app.addEventListener('pointerup', function (e) {
+      lastPointerUp = Date.now();
+      onUp(e.clientX, e.clientY, e.target);
+    }, { passive: true });
+    app.addEventListener('pointercancel', function () {
+      /* the browser took the gesture for a scroll: if the finger barely moved it is still a tap */
+      var s0 = gStart; gStart = null;
+      if (!s0) return;
+      if (Math.abs(lastX - s0.x) > TAP_SLOP || Math.abs(lastY - s0.y) > TAP_SLOP) return;
+      tryAdvance(s0.x, s0.y, s0.el);
+    }, { passive: true });
+  }
+
+  /* fallbacks: touches whose pointer events got dropped, and plain clicks */
+  app.addEventListener('touchstart', function (e) {
+    if (window.PointerEvent) return;
+    var t = e.changedTouches[0]; if (t) onDown(t.clientX, t.clientY, e.target);
   }, { passive: true });
+  app.addEventListener('touchend', function (e) {
+    if (window.PointerEvent && Date.now() - lastPointerUp < 600) return;
+    var t = e.changedTouches[0]; if (!t) return;
+    var el = document.elementFromPoint(t.clientX, t.clientY) || e.target;
+    onUp(t.clientX, t.clientY, el);
+  }, { passive: true });
+  app.addEventListener('click', function (e) {
+    if (Date.now() - lastPointerUp < 600 || Date.now() - lastGesture < GESTURE_GAP) return;
+    tryAdvance(e.clientX, e.clientY, e.target);
+  });
 
   /* ============================================================
      QUIZ
