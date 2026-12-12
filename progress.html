@@ -3,399 +3,125 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تبسيط المفاهيم الكيميائية · متابعة الشغل</title>
-<meta name="theme-color" content="#0D0D0D">
-<meta name="description" content="صفحة متابعة مشروع تبسيط المفاهيم الكيميائية — الأفكار وحالة كل فكرة وتاريخ آخر تحديث.">
+<title>متابعة الشغل · تبسيط المفاهيم الكيميائية</title>
+<meta name="theme-color" content="#06090f">
+<meta name="description" content="متابعة شغل لعبة تبسيط المفاهيم الكيميائية — اللي موجود دلوقتي واللي جاي.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0D0D0D; --card:#141414; --line:#2B2B2B; --line-soft:#1E1E1E;
-  --accent:#4353F3; --text:#F4F4F6; --muted:#8C8C96; --dim:#6A6A74;
-  --idea:#6A6A74; --preview:#8B96FF; --doing:#F5A524; --done:#3FD08A;
-  --r-card:20px; --r-ui:14px; --wrap:1180px;
-  --sans:'Alexandria','Noto Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --bg:#06090f; --card:#0d1220; --card2:#111828;
+  --ink:#eaf1ff; --dim:#93a6c6; --dim2:#6d7f9e;
+  --cyan:#4fd8ff; --violet:#9b8bff; --amber:#ffb454; --ok:#37d99b;
+  --line:rgba(255,255,255,.10);
+  --sans:'Alexandria',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --r:20px;
 }
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.6;
-  -webkit-font-smoothing:antialiased;overflow-x:hidden}
-::selection{background:var(--accent);color:#fff}
-a{color:inherit}
-.mono{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);direction:ltr;unicode-bidi:isolate}
-.wrap{width:100%;max-width:var(--wrap);margin:0 auto;padding:0 28px}
-
-/* backdrop */
-.backdrop{position:fixed;inset:0;z-index:0;pointer-events:none;
-  background-image:linear-gradient(to right,rgba(255,255,255,.035) 1px,transparent 1px),
-    linear-gradient(to bottom,rgba(255,255,255,.035) 1px,transparent 1px);
-  background-size:72px 72px;
-  -webkit-mask-image:radial-gradient(120% 55% at 50% 0%,#000 0%,rgba(0,0,0,.4) 45%,transparent 75%);
-  mask-image:radial-gradient(120% 55% at 50% 0%,#000 0%,rgba(0,0,0,.4) 45%,transparent 75%)}
-.backdrop::after{content:"";position:absolute;top:-260px;left:8%;width:520px;height:520px;border-radius:50%;
-  background:radial-gradient(circle,rgba(67,83,243,.22),rgba(67,83,243,0) 66%);filter:blur(10px)}
-
-/* topbar */
-.topbar{position:sticky;top:0;z-index:30;background:rgba(13,13,13,.82);
-  -webkit-backdrop-filter:blur(16px) saturate(130%);backdrop-filter:blur(16px) saturate(130%);
-  border-bottom:1px solid var(--line-soft)}
-.topbar__inner{height:62px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none}
-.brand__mark{width:26px;height:26px;filter:drop-shadow(0 4px 12px rgba(67,83,243,.35))}
-.brand__word{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:#EAEAEF;direction:ltr}
-.brand__slash{color:var(--accent)}
-.topbar__nav{display:flex;align-items:center;gap:18px}
-.topbar__stamp{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--dim);direction:ltr}
-.dot-live{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--doing);margin-inline-end:7px;
-  box-shadow:0 0 0 3px rgba(245,165,36,.16)}
-
-main{position:relative;z-index:1}
-
-/* hero */
-.hero{padding:42px 0 6px}
-.hero__eyebrow{display:block;margin-bottom:14px;text-align:end}
-.hero__title{margin:0 0 14px;font-weight:600;font-size:clamp(26px,3.4vw,40px);line-height:1.25;letter-spacing:-.01em}
-.hero__lede{margin:0;max-width:66ch;font-size:14.5px;line-height:1.95;color:var(--muted)}
-.hero__meta{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:20px;align-items:center}
-.chip-static{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border:1px solid var(--line);
-  border-radius:999px;background:#111;font-size:12px;color:#B9B9C2}
-.chip-static .mono{font-size:10px}
-
-/* stats */
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:30px 0 6px}
-.stat{background:var(--card);border:1px solid var(--line-soft);border-radius:var(--r-card);padding:18px 20px 16px}
-.stat__label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:8px}
-.stat__num{font-family:var(--mono);font-size:30px;line-height:1;font-weight:500;color:#fff;direction:ltr}
-.stat__bar{height:3px;border-radius:3px;background:#242424;margin-top:14px;overflow:hidden}
-.stat__bar i{display:block;height:100%;border-radius:3px}
-.stat--idea .stat__num{color:#C9C9D2}
-.stat--idea .stat__bar i{background:#4A4A54}
-.stat--preview .stat__num{color:var(--preview)}
-.stat--preview .stat__bar i{background:var(--preview)}
-.stat--doing .stat__num{color:var(--doing)}
-.stat--doing .stat__bar i{background:var(--doing)}
-.stat--done .stat__num{color:var(--done)}
-.stat--done .stat__bar i{background:var(--done)}
-
-/* section head */
-.sec{margin-top:38px}
-.sec__head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;
-  padding-bottom:12px;border-bottom:1px solid var(--line-soft);margin-bottom:6px}
-.sec__title{margin:0;font-size:17px;font-weight:600}
-.sec__title span{display:block;margin-top:4px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;
-  text-transform:uppercase;color:var(--dim);direction:ltr;font-weight:400}
-
-/* filters */
-.filters{display:flex;gap:8px;flex-wrap:wrap}
-.filter{height:32px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#121212;
-  color:#C4C4CC;font-family:var(--sans);font-size:12.5px;cursor:pointer;transition:.18s ease}
-.filter:hover{border-color:#3A3A3A;color:#fff}
-.filter[aria-pressed="true"]{border-color:var(--accent);background:rgba(67,83,243,.16);color:#fff}
-.filter .n{font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-inline-start:6px}
-.filter[aria-pressed="true"] .n{color:rgba(255,255,255,.65)}
-
-/* list */
-.list{list-style:none;margin:0;padding:0}
-.row{display:grid;grid-template-columns:34px minmax(0,1fr) 118px 130px;gap:18px;align-items:start;
-  padding:18px 4px;border-bottom:1px solid var(--line-soft)}
-.row:last-child{border-bottom:0}
-.row__n{font-family:var(--mono);font-size:12px;color:#4E4E58;direction:ltr;padding-top:3px}
-.row__title{margin:0 0 5px;font-size:15px;font-weight:600;color:#F1F1F4}
-.row__desc{margin:0;font-size:13px;line-height:1.85;color:#8E8E98;max-width:78ch}
-.row__date{font-family:var(--mono);font-size:11px;color:var(--dim);direction:ltr;text-align:left;padding-top:6px}
-.row__status{justify-self:start}
-.pill{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 12px;border-radius:999px;
-  font-size:12px;font-weight:500;white-space:nowrap}
-.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.pill--idea{background:rgba(140,140,150,.13);color:#A6A6B0}
-.pill--preview{background:rgba(139,150,255,.14);color:var(--preview)}
-.pill--doing{background:rgba(245,165,36,.14);color:var(--doing)}
-.pill--done{background:rgba(63,208,138,.14);color:var(--done)}
-
-/* assets */
-.assets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
-.asset{background:var(--card);border:1px solid var(--line-soft);border-radius:var(--r-card);padding:18px 20px}
-.asset__top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
-.asset__name{font-size:14px;font-weight:600}
-.asset__desc{margin:0;font-size:12.5px;line-height:1.85;color:#8E8E98}
-
-/* decisions */
-.decisions{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
-.decision{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;
-  background:var(--card);border:1px solid var(--line-soft);border-radius:var(--r-ui);padding:14px 18px}
-.decision__mark{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--doing);
-  border:1px solid rgba(245,165,36,.32);background:rgba(245,165,36,.1);border-radius:6px;padding:3px 7px;direction:ltr}
-.decision__text{margin:0;font-size:13px;line-height:1.8;color:#B6B6C0}
-.decision__text b{color:#F1F1F4;font-weight:600}
-
-/* footer */
-.footer{margin-top:44px;border-top:1px solid var(--line-soft);padding:20px 0 34px}
-.footer__inner{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.footer__ar{font-size:12px;color:#6E6E78}
-
-@media (max-width:900px){
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .assets{grid-template-columns:1fr}
-  .row{grid-template-columns:26px minmax(0,1fr) auto;row-gap:10px}
-  .row__date{grid-column:2/4;text-align:right;padding-top:0}
-  .row__status{grid-column:3;grid-row:1}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(900px 420px at 50% -10%,rgba(79,216,255,.13),transparent 70%),
+    radial-gradient(700px 380px at 85% 10%,rgba(155,139,255,.12),transparent 70%)}
+.wrap{position:relative;z-index:1;max-width:940px;margin:0 auto;padding:36px 22px 64px}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--dim2);direction:ltr;unicode-bidi:isolate;display:inline-block}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:38px}
+.brand{display:flex;align-items:center;gap:10px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:600;letter-spacing:-.01em}
+.lead{color:var(--dim);margin:0 0 28px;max-width:60ch;font-size:15.5px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.stat b{display:block;font-size:26px;font-weight:600;line-height:1.2}
+.stat span{color:var(--dim2);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px 22px 24px;margin-bottom:16px}
+.card h2{font-size:18px;margin:0 0 6px;font-weight:600}
+.card p{margin:0 0 16px;color:var(--dim);font-size:15px}
+.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--dim2);direction:ltr}
+.tag.live{color:var(--ok);border-color:rgba(55,217,155,.35);background:rgba(55,217,155,.08)}
+.tag.next{color:var(--amber);border-color:rgba(255,180,84,.3);background:rgba(255,180,84,.07)}
+.stages{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none;counter-reset:s}
+.stages li{counter-increment:s;display:flex;align-items:center;gap:8px;
+  background:var(--card2);border:1px solid var(--line);border-radius:12px;
+  padding:9px 13px;font-size:14px;color:#dbe6f7}
+.stages li::before{content:counter(s);font-family:var(--mono);font-size:10.5px;
+  color:var(--cyan);min-width:12px;text-align:center}
+.nexts{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.nexts li{display:flex;gap:12px;align-items:flex-start;background:var(--card2);
+  border:1px solid var(--line);border-radius:14px;padding:13px 15px;font-size:15px;color:#dbe6f7}
+.nexts li i{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--violet);margin-top:9px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px}
+.btn{display:inline-flex;align-items:center;gap:10px;text-decoration:none;
+  background:linear-gradient(180deg,rgba(79,216,255,.18),rgba(79,216,255,.08));
+  border:1px solid rgba(79,216,255,.45);color:#d9f6ff;padding:13px 22px;border-radius:14px;
+  font-size:15px;font-weight:500;transition:border-color .15s,transform .15s}
+.btn:hover{border-color:var(--cyan);transform:translateY(-1px)}
+.link{color:var(--dim);font-size:13.5px;text-decoration:none;border-bottom:1px dashed rgba(255,255,255,.18)}
+.link:hover{color:var(--ink)}
+footer{margin-top:26px;color:var(--dim2);font-size:13px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+@media (max-width:620px){
+  .stats{grid-template-columns:1fr}
+  h1{font-size:24px}
+  .wrap{padding:26px 16px 52px}
 }
 </style>
 </head>
 <body>
-<div class="backdrop" aria-hidden="true"></div>
+<div class="wrap">
 
-<header class="topbar">
-  <div class="wrap topbar__inner">
-    <span class="brand">
-      <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true" fill="none">
-        <circle cx="12" cy="12" r="2.6" fill="#4353F3"/>
-        <ellipse cx="12" cy="12" rx="10.2" ry="4.6" stroke="#4353F3" stroke-width="1.25" opacity=".95"/>
-        <ellipse cx="12" cy="12" rx="10.2" ry="4.6" stroke="#4353F3" stroke-width="1.25" opacity=".55" transform="rotate(60 12 12)"/>
-        <ellipse cx="12" cy="12" rx="10.2" ry="4.6" stroke="#4353F3" stroke-width="1.25" opacity=".3" transform="rotate(120 12 12)"/>
-      </svg>
-      <span class="brand__word">CHEM<span class="brand__slash">/</span>CONCEPTS</span>
-    </span>
-    <nav class="topbar__nav">
-      <span class="topbar__stamp"><span class="dot-live"></span>LIVE · 2026-12-12</span>
-    </nav>
+  <header>
+    <div class="brand"><span class="dot"></span><span class="mono">CHEMISTRY CONCEPTS</span></div>
+    <a class="mono" href="matter-journey.html">PROTOTYPE →</a>
+  </header>
+
+  <h1>متابعة الشغل</h1>
+  <p class="lead">لعبة لتبسيط المفاهيم الكيميائية: الشخصية بتعيش حياة عادية، وكل مهمة = مفهوم كيميائي بيدخل جواه الطالب برحلة 3D، وبعدها ملخص وأسئلة، والإجابة الصح بتفتح مكافأة.</p>
+
+  <div class="stats">
+    <div class="stat"><b>١</b><span>مفهوم جاهز كبروتوتايب</span></div>
+    <div class="stat"><b>٨</b><span>مراحل في الرحلة</span></div>
+    <div class="stat"><b>٣</b><span>خطوات جاية</span></div>
   </div>
-</header>
 
-<main class="wrap">
-  <section class="hero">
-    <span class="mono hero__eyebrow">GRADUATION PROJECT · CHEMISTRY · 2026</span>
-    <h1 class="hero__title">تبسيط المفاهيم الكيميائية</h1>
-    <p class="hero__lede">أبلكيشن مشروع تخرج لطلبة كلية العلوم قسم كيمياء. الهدف: تبسيط المفهوم الكيميائي، وربطه بمثال من الحياة، والشرح بالمصري مع الحفاظ على المصطلح الإنجليزي. الصفحة دي بتعرض كل فكرة اتجمعت وحالة كل واحدة فيهم.</p>
-    <div class="hero__meta">
-      <span class="chip-static">آخر تحديث: <b>12 ديسمبر 2026</b></span>
-      <span class="chip-static">13 فكرة · 1 شغال</span>
-      <span class="chip-static mono">PRIVATE REPO</span>
+  <section class="card">
+    <span class="tag live">LIVE</span>
+    <h2 style="margin-top:12px">تركيب المادة — البروتوتايب</h2>
+    <p>الطالب بيدوس على قلم على المكتب، وكل دوسة بتدخّله أعمق: جزيئات، ذرات، إلكترونات، نواة. وبعد الرحلة ملخص و٣ أسئلة، والإجابة الصح بتفتح مكافأة للشخصية.</p>
+    <ul class="stages">
+      <li>المكتب</li>
+      <li>جزيئات</li>
+      <li>ذرات</li>
+      <li>إلكترونات</li>
+      <li>نواة</li>
+      <li>ملخص</li>
+      <li>أسئلة</li>
+      <li>مكافأة</li>
+    </ul>
+    <div class="cta">
+      <a class="btn" href="matter-journey.html">افتح البروتوتايب ←</a>
+      <a class="link" href="https://ahmedwalid-eg.github.io/chemistry-concepts/matter-journey.html">اللينك اللايف</a>
     </div>
   </section>
 
-  <section class="stats" aria-label="إحصائيات">
-    <div class="stat stat--idea">
-      <span class="stat__label">كل الأفكار</span>
-      <span class="stat__num">13</span>
-      <div class="stat__bar"><i style="width:100%"></i></div>
-    </div>
-    <div class="stat stat--idea">
-      <span class="stat__label">فكرة (لسه)</span>
-      <span class="stat__num">12</span>
-      <div class="stat__bar"><i style="width:92%"></i></div>
-    </div>
-    <div class="stat stat--doing">
-      <span class="stat__label">شغال</span>
-      <span class="stat__num">1</span>
-      <div class="stat__bar"><i style="width:8%"></i></div>
-    </div>
-    <div class="stat stat--done">
-      <span class="stat__label">خلص</span>
-      <span class="stat__num">0</span>
-      <div class="stat__bar"><i style="width:0%"></i></div>
-    </div>
-  </section>
-
-  <section class="sec" id="ideas">
-    <div class="sec__head">
-      <h2 class="sec__title">الأفكار وحالتها <span>IDEAS · STATUS</span></h2>
-      <div class="filters" role="group" aria-label="فلترة بالحالة">
-        <button class="filter" data-filter="all" aria-pressed="true">الكل <span class="n">13</span></button>
-        <button class="filter" data-filter="idea" aria-pressed="false">فكرة <span class="n">12</span></button>
-        <button class="filter" data-filter="preview" aria-pressed="false">معاينة <span class="n">0</span></button>
-        <button class="filter" data-filter="doing" aria-pressed="false">شغال <span class="n">1</span></button>
-        <button class="filter" data-filter="done" aria-pressed="false">خلص <span class="n">0</span></button>
-      </div>
-    </div>
-
-    <ul class="list" id="list">
-      <li class="row" data-status="doing">
-        <span class="row__n">01</span>
-        <div>
-          <h3 class="row__title">الجدول الدوري التفاعلي</h3>
-          <p class="row__desc">الطالب يدوس على العنصر يطلعله كارت فيه معلوماته وفين بنلاقيه. كارت العنصر معتمد بنسخة ٣ (إضاءة من الشمال)، ومحتوى الـ118 عنصر بيتجمع على دفعات.</p>
-        </div>
-        <span class="row__status"><span class="pill pill--doing">شغال</span></span>
-        <span class="row__date">2026-12-12</span>
-      </li>
-      <li class="row" data-status="idea">
-        <span class="row__n">02</span>
-        <div>
-          <h3 class="row__title">شات يجاوب على أي حاجة مش فاهمها</h3>
-          <p class="row__desc">الطالب يسأل بأي صيغة، والشات يجاوب من قاعدة محتوى الكيمياء بتاعة الأبلكيشن (مش من دماغه) بأسلوب مدرّس كيمياء بالمصري. موديل صغير أوفلاين + موديل أكبر لما فيه نت.</p>
-        </div>
-        <span class="row__status"><span class="pill pill--idea">فكرة</span></span>
-        <span class="row__date">2026-12-10</span>
-      </li>
-      <li class="row" data-status="idea">
-        <span class="row__n">03</span>
-        <div>
-          <h3 class="row__title">معمل افتراضي</h3>
-          <p class="row__desc">الطالب يعمل تجربة كاملة خطوة بخطوة (تحضير، معايرة، حساب النتيجة) بأمان ومن غير كيماويات.</p>
-        </div>
-        <span class="row__status"><span class="pill pill--idea">فكرة</span></span>
-        <span class="row__date">2026-12-10</span>
-      </li>
-      <li class="row" data-status="idea">
-        <span class="row__n">04</span>
-        <div>
-          <h3 class="row__title">موديل 3D للجزيئات</h3>
-          <p class="row__desc">يلف الجزيء بإيده ويشوف الشكل الفراغي والزوايا، ويفهم ليه الجزيء بيتصرف كده.</p>
-        </div>
-        <span class="row__status"><span class="pill pill--idea">فكرة</span></span>
-        <span class="row__date">2026-12-10</span>
-      </li>
-      <li class="row" data-status="idea">
-        <span class="row__n">05</span>
-        <div>
-          <h3 class="row__title">حل المسائل بالخطوات</h3>
-          <p class="row__desc">ستويكيومتري ومعايرة وحسابات: كل خطوة مشروحة بالمصري مع سببها، مش النتيجة بس.</p>
-        </div>
-        <span class="row__status"><span class="pill pill--idea">فكرة</span></span>
-        <span class="row__date">2026-12-10</span>
-      </li>
-      <li class="row" data-status="idea">
-        <span class="row__n">06</span>
-        <div>
-          <h3 class="row__title">الكيمياء في الحياة</h3>
-          <p class="row__desc">كل مفهوم مربوط بمثال حقيقي (دوا، مياه، تربة، أكل) عشان اللجنة تشوف التطبيق العملي.</p>
-        </div>
-        <span class="row__status"><span class="pill pill--idea">فكرة</span></span>
-        <span class="row__date">2026-12-10</span>
-      </li>
-      <li class="row" data-status="idea">
-        <span class="row__n">07</span>
-        <div>
-          <h3 class="row__title">المصطلح إنجليزي والشرح مصري</h3>
-          <p class="row__desc">المصطلح الصح بالإنجليزي، والشرح كله بالمصري — نفس فكرة نورسولين، عشان الطالب يفهم ويحفظ المصطلح الصح.</p>
-        </div>
-        <span class="row__status"><span class="pill pill--idea">فكرة</span></span>
-        <span class="row__date">2026-12-10</span>
-      </li>
-      <li class="row" data-status="idea">
-        <span class="row__n">08</span>
-        <div>
-          <h3 class="row__title">مختبر تفاعلات</h3>
-          <p class="row__desc">تختار عنصرين وتشوف اللي بيحصل بينهم بالحركة (صوديوم + ماء مثلاً).</p>
-        </div>
-        <span class="row__status"><span class="pill pill--idea">فكرة</span></span>
-        <span class="row__date">2026-12-10</span>
-      </li>
-      <li class="row" data-status="idea">
-        <span class="row__n">09</span>
-        <div>
-          <h3 class="row__title">موازن المعادلات</h3>
-          <p class="row__desc">تكتب معادلة صعبة وهو يوازنها ويشرح كل خطوة.</p>
-        </div>
-        <span class="row__status"><span class="pill pill--idea">فكرة</span></span>
-        <span class="row__date">2026-12-10</span>
-      </li>
-      <li class="row" data-status="idea">
-        <span class="row__n">10</span>
-        <div>
-          <h3 class="row__title">شرح الروابط الكيميائية بالحركة</h3>
-          <p class="row__desc">إزاي الذرتين بيمسكوا في بعض — متحرك مش صورة ثابتة.</p>
-        </div>
-        <span class="row__status"><span class="pill pill--idea">فكرة</span></span>
-        <span class="row__date">2026-12-10</span>
-      </li>
-      <li class="row" data-status="idea">
-        <span class="row__n">11</span>
-        <div>
-          <h3 class="row__title">لعبة خمّن العنصر</h3>
-          <p class="row__desc">الطالب يخمّن العنصر من خصائصه.</p>
-        </div>
-        <span class="row__status"><span class="pill pill--idea">فكرة</span></span>
-        <span class="row__date">2026-12-10</span>
-      </li>
-      <li class="row" data-status="idea">
-        <span class="row__n">12</span>
-        <div>
-          <h3 class="row__title">جدول ذوبان الأملاح</h3>
-          <p class="row__desc">تدوس على الملح يقولك يذوب ولا لأ.</p>
-        </div>
-        <span class="row__status"><span class="pill pill--idea">فكرة</span></span>
-        <span class="row__date">2026-12-10</span>
-      </li>
-      <li class="row" data-status="idea">
-        <span class="row__n">13</span>
-        <div>
-          <h3 class="row__title">حاسبة التركيز والمولات</h3>
-          <p class="row__desc">خطوة بخطوة، بشرح السبب في كل خطوة.</p>
-        </div>
-        <span class="row__status"><span class="pill pill--idea">فكرة</span></span>
-        <span class="row__date">2026-12-10</span>
-      </li>
+  <section class="card">
+    <span class="tag next">NEXT</span>
+    <h2 style="margin-top:12px">اللي جاي</h2>
+    <ul class="nexts">
+      <li><i></i><span>اختيار شكل الشخصية (بنت/ولد)، الاسم، والمرحلة الدراسية.</span></li>
+      <li><i></i><span>البيت والحياة اليومية، والمهام جواه بدل الشاشة الواحدة.</span></li>
+      <li><i></i><span>مفاهيم كيميائية جديدة بنفس شكل الرحلة (نفس المراحل: رحلة ← ملخص ← أسئلة ← مكافأة).</span></li>
     </ul>
   </section>
 
-  <section class="sec">
-    <div class="sec__head">
-      <h2 class="sec__title">أصول جاهزة <span>ASSETS</span></h2>
-    </div>
-    <div class="assets">
-      <div class="asset">
-        <div class="asset__top">
-          <span class="asset__name">12 أيقونة كيمياء 3D</span>
-          <span class="pill pill--done">خلص</span>
-        </div>
-        <p class="asset__desc">ذرة، دورق مخروطي، أنبوبة اختبار، كأس مخبري، دورق مستدير القاع، الجدول الدوري، ترمومتر، ماصة، سحاحة، بلورة، تفاعل كيميائي، جزيء. PNG شفاف 512×512 على خلفية #0D0D0D، من غير أي كتابة.</p>
-      </div>
-      <div class="asset">
-        <div class="asset__top">
-          <span class="asset__name">كارت العنصر — نسخة ٣</span>
-          <span class="pill pill--done">خلص</span>
-        </div>
-        <p class="asset__desc">التصميم المعتمد لكارت عنصر الجدول الدوري: إضاءة من الشمال، هو اللي محتوى الـ118 عنصر بيتبني عليه.</p>
-      </div>
-    </div>
-  </section>
+  <footer>
+    <span class="mono">CHEMISTRY CONCEPTS · PROTOTYPE</span>
+    <span>آخر تحديث: ١٢ ديسمبر ٢٠٢٦</span>
+  </footer>
 
-  <section class="sec">
-    <div class="sec__head">
-      <h2 class="sec__title">قرارات لسه معلقة <span>OPEN DECISIONS</span></h2>
-    </div>
-    <ul class="decisions">
-      <li class="decision">
-        <span class="decision__mark">OPEN</span>
-        <p class="decision__text"><b>اسم الأبلكيشن:</b> المقترحات كانت كيميكو، تفاعل، كيميا، العنصر، مختبر، ذرة — لسه ما اتقررش.</p>
-      </li>
-      <li class="decision">
-        <span class="decision__mark">OPEN</span>
-        <p class="decision__text"><b>الفكرة اللي بعد الجدول:</b> الجدول هو الشغال دلوقتي، واللي بعده محتاج اختيار من القايمة.</p>
-      </li>
-      <li class="decision">
-        <span class="decision__mark">OPEN</span>
-        <p class="decision__text"><b>شكل النشر:</b> صفحة ويب تفتح من المتصفح، ولا أبلكيشن موبايل.</p>
-      </li>
-    </ul>
-  </section>
-</main>
-
-<footer class="footer">
-  <div class="wrap footer__inner">
-    <span class="mono">CHEM/CONCEPTS · PROGRESS · 2026</span>
-    <span class="footer__ar">آخر تحديث للصفحة: 12 ديسمبر 2026 · ريبو private على حساب ahmedwalid-eg</span>
-  </div>
-</footer>
-
-<script>
-(function(){
-  var buttons = document.querySelectorAll('.filter');
-  var rows = document.querySelectorAll('#list .row');
-  buttons.forEach(function(btn){
-    btn.addEventListener('click', function(){
-      var f = btn.getAttribute('data-filter');
-      buttons.forEach(function(b){ b.setAttribute('aria-pressed', String(b === btn)); });
-      rows.forEach(function(row){
-        row.style.display = (f === 'all' || row.getAttribute('data-status') === f) ? '' : 'none';
-      });
-    });
-  });
-})();
-</script>
+</div>
 </body>
 </html>
