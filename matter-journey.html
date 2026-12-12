@@ -1036,8 +1036,11 @@ button{font-family:inherit}
     downX = null;
     if (dx > 14 || dy > 14) return;
     if (e.target.closest('.sheet, .btn, .opt, .hud-back, .cue')) return;
-    if (!JOURNEY[current] || !GL) return;
-    if (GL.pick(e.clientX, e.clientY)) { warp(e.clientX, e.clientY); goNext(); }
+    if (!JOURNEY[current]) return;
+    if (e.clientY > app.clientHeight * 0.62) return;
+    if (GL && GL.pick(e.clientX, e.clientY)) warp(e.clientX, e.clientY);
+    else if (GL) warp(e.clientX, e.clientY);
+    goNext();
   }, { passive: true });
 
   /* swipe: up = deeper, down = back */
